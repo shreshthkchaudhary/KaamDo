@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
     "@tailwindcss/vite": "^4.2.4",
     "axios": "^1.16.0",
     "leaflet": "^1.9.4",

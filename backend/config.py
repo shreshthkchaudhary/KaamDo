@@ -1,7 +1,13 @@
 import os
 from datetime import timedelta
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if present
+load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+# Also load .env located in the backend directory if running from project root
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'kaamdo-dev-secret-key-change-in-prod')
