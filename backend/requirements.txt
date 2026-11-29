@@ -12,3 +12,4 @@ Werkzeug
 eventlet
 nbformat
 gunicorn
+psycopg2-binary

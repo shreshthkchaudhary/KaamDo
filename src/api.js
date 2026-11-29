@@ -53,4 +53,15 @@ export const matchWorkers = (task_id) =>
 export const submitRating = (data) => api.post('/ratings', data);
 export const getUserRatings = (userId) => api.get(`/users/${userId}/ratings`);
 
+// ── Admin ──
+export const getAdminStats = () => api.get('/admin/stats');
+export const getAdminUsers = () => api.get('/admin/users');
+export const updateAdminUserRole = (userId, role) =>
+  api.patch(`/admin/users/${userId}/role`, { role });
+export const deleteAdminUser = (userId) =>
+  api.delete(`/admin/users/${userId}`);
+export const getAdminTasks = () => api.get('/admin/tasks');
+export const deleteAdminTask = (taskId) =>
+  api.delete(`/admin/tasks/${taskId}`);
+
 export default api;

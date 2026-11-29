@@ -35,12 +35,14 @@ from routes.tasks import tasks_bp
 from routes.bids import bids_bp
 from routes.ratings import ratings_bp
 from routes.ai import ai_bp
+from routes.admin import admin_bp
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(tasks_bp)
 app.register_blueprint(bids_bp)
 app.register_blueprint(ratings_bp)
 app.register_blueprint(ai_bp)
+app.register_blueprint(admin_bp)
 
 
 # ── Serve uploaded files ──

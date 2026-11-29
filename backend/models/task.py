@@ -48,3 +48,12 @@ def update_task_category(task_id, category, suggested_min=None, suggested_max=No
            suggested_price_max = ? WHERE id = ?""",
         (category, suggested_min, suggested_max, task_id)
     )
+
+
+def delete_task(task_id):
+    """Delete a task and its associated bids and ratings."""
+    execute_db("DELETE FROM ratings WHERE task_id = ?", (task_id,))
+    execute_db("DELETE FROM bids WHERE task_id = ?", (task_id,))
+    execute_db("DELETE FROM tasks WHERE id = ?", (task_id,))
+    return True
+

@@ -56,6 +56,28 @@ def get_workers_near(lat, lng, radius_km):
     return query_db("SELECT * FROM users WHERE role = 'worker'")
 
 
+def get_all_users():
+    """Return all users ordered by creation date descending."""
+    return query_db("SELECT id, name, email, role, skills, lat, lng, avg_rating, total_tasks, created_at FROM users ORDER BY created_at DESC")
+
+
+def delete_user(user_id):
+    """Delete a user and cascade related records."""
+    execute_db("DELETE FROM ratings WHERE rater_id = ? OR ratee_id = ?", (user_id, user_id))
+    execute_db("DELETE FROM bids WHERE worker_id = ?", (user_id,))
+    execute_db("DELETE FROM tasks WHERE poster_id = ?", (user_id,))
+    execute_db("DELETE FROM users WHERE id = ?", (user_id,))
+    return True
+
+
+def update_user_role(user_id, role):
+    """Update a user's role."""
+    if role not in ('poster', 'worker', 'admin'):
+        raise ValueError(f"Invalid role: {role}")
+    execute_db("UPDATE users SET role = ? WHERE id = ?", (role, user_id))
+    return True
+
+
 def safe_user_dict(user):
     """Return user dict without password_hash."""
     if user is None:

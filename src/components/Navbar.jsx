@@ -37,6 +37,17 @@ export default function Navbar() {
                     Tasks
                   </Link>
 
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="px-3 py-1.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700
+                               rounded-xl transition-all duration-200 shadow-sm flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span>🛡️</span>
+                    <span>Admin Panel</span>
+                  </Link>
+                )}
+
                 {user.role === 'poster' && (
                   <Link
                     to="/post-task"
