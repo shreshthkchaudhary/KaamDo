@@ -9,7 +9,7 @@ numpy
 pandas
 python-dotenv
 Werkzeug
-eventlet
+simple-websocket
 nbformat
 gunicorn
 psycopg2-binary

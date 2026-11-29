@@ -1,7 +1,4 @@
 """KaamDo Flask Application — entry point."""
-import eventlet
-eventlet.monkey_patch()
-
 import os
 from flask import Flask, send_from_directory
 from flask_cors import CORS
@@ -18,7 +15,7 @@ app.config.from_object(Config)
 # Extensions
 CORS(app, origins=Config.CORS_ORIGINS, supports_credentials=True)
 jwt = JWTManager(app)
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode='eventlet')
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
 # Ensure upload directory exists
 os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
