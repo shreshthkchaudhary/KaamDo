@@ -10,7 +10,7 @@ A full-stack hyperlocal task marketplace where users post tasks, nearby workers 
 ![Python](https://img.shields.io/badge/Python-Flask-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square)
 ![Database](https://img.shields.io/badge/PostgreSQL-Neon_Cloud-00E599?style=flat-square)
-![Realtime](https://img.shields.io/badge/Socket.IO-Realtime_Bids-black?style=flat-square)
+![Realtime](https://img.shields.io/badge/Socket.IO-Realtime_Bids-yellow?style=flat-square)
 ![AI](https://img.shields.io/badge/AI-scikit--learn-orange?style=flat-square)
 
 ---
@@ -24,6 +24,34 @@ You can use these pre-seeded accounts to test all user roles across the platform
 | **🛡️ Admin** | `admin@kaamdo.com` | `admin123` | Full Admin Control Center, user moderation, role switching, task deletion, escrow tracking |
 | **📝 Poster** | `rahul@test.com` | `password123` | Create tasks with AI classification & price suggestion, review bids, accept bids |
 | **🛠️ Worker** | `worker@test.com` | `password123` | Map discovery, filter jobs by radius, match score calculation, place bids, worker dashboard |
+
+---
+
+## 📸 Application Previews
+
+### 1. Landing & Hyperlocal Task Discovery
+| Landing Page Hero | Hyperlocal Map & Task Feed |
+| :---: | :---: |
+| ![Landing Page](docs/screenshots/01-landing-page.png) | ![Map & Task Feed](docs/screenshots/02-map-task-feed.png) |
+| *Modern landing page with role-based routing* | *Leaflet map with radius filter & live distance calculations* |
+
+### 2. AI-Powered Workflow & Real-Time Bidding
+| AI Classification & Price Suggestion | Real-Time Bidding & Match Scoring |
+| :---: | :---: |
+| ![AI Task Creation](docs/screenshots/03-ai-task-creation.png) | ![Worker Bidding](docs/screenshots/04-worker-bidding-match-score.png) |
+| *TF-IDF category detection + RandomForest price envelope* | *Multi-factor worker match score calculation (58.5%)* |
+
+### 3. Escrow Security & Mutual Ratings
+| Simulated Escrow Payment Lock | 5-Star Mutual Rating System |
+| :---: | :---: |
+| ![Escrow Lock](docs/screenshots/05-escrow-payment-lock.png) | ![Rating & Review](docs/screenshots/06-rating-and-review.png) |
+| *Funds locked securely in escrow until task completion* | *Mutual review and continuous rating calculation* |
+
+### 4. 🛡️ Admin Platform Control Center
+| User Management & Role Elevation | Task Moderation & Escrow Tracking |
+| :---: | :---: |
+| ![User Management](docs/screenshots/07-admin-user-management.png) | ![Task Moderation](docs/screenshots/08-admin-task-moderation-escrow.png) |
+| *Manage all registered users & toggle poster/worker/admin roles* | *Real-time escrow volume (₹1550) & task content moderation* |
 
 ---
 
