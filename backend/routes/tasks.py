@@ -24,7 +24,10 @@ def create_new_task():
     user_id = int(get_jwt_identity())
     user = get_user_by_id(user_id)
 
-    if not user or user['role'] != 'poster':
+    if not user:
+        return jsonify({'error': 'User session expired or not found. Please log out and log in again.'}), 401
+
+    if user['role'] not in ('poster', 'admin'):
         return jsonify({'error': 'Only posters can create tasks'}), 403
 
     # Handle both JSON and form-data (for file uploads)

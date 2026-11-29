@@ -24,6 +24,7 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/home" element={<HomePage />} />
             <Route path="/post-task" element={<PostTaskPage />} />
+            <Route path="/post_task" element={<PostTaskPage />} />
             <Route path="/tasks/:id" element={<TaskDetailPage />} />
             <Route path="/worker/dashboard" element={<WorkerDashboard />} />
             <Route path="/profile/:id" element={<ProfilePage />} />

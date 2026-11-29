@@ -16,7 +16,10 @@ def place_bid():
     user_id = int(get_jwt_identity())
     user = get_user_by_id(user_id)
 
-    if not user or user['role'] != 'worker':
+    if not user:
+        return jsonify({'error': 'User session expired or not found. Please log out and log in again.'}), 401
+
+    if user['role'] not in ('worker', 'admin'):
         return jsonify({'error': 'Only workers can place bids'}), 403
 
     data = request.get_json()
