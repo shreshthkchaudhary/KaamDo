@@ -2,202 +2,257 @@
 
 A full-stack hyperlocal task marketplace where users post tasks, nearby workers bid, and AI powers classification, pricing, and matching.
 
-🌐 **Live Demo**: [https://kaamdo.onrender.com](https://kaamdo.onrender.com)  
-⚡ **Cloud Database**: Managed PostgreSQL on Neon Cloud  
+🌐 **Live Application**: [https://kaamdo.onrender.com](https://kaamdo.onrender.com)  
+⚡ **Cloud Database**: Managed Serverless PostgreSQL on Neon Cloud  
 🛡️ **Admin Panel**: [https://kaamdo.onrender.com/admin](https://kaamdo.onrender.com/admin)
 
 ![KaamDo](https://img.shields.io/badge/KaamDo-Hyperlocal_Marketplace-1a5c38?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-Flask-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square)
 ![Database](https://img.shields.io/badge/PostgreSQL-Neon_Cloud-00E599?style=flat-square)
+![Realtime](https://img.shields.io/badge/Socket.IO-Realtime_Bids-black?style=flat-square)
 ![AI](https://img.shields.io/badge/AI-scikit--learn-orange?style=flat-square)
 
 ---
 
 ## 🔑 Demo Accounts for Evaluation
 
-| Role | Email | Password | Access |
+You can use these pre-seeded accounts to test all user roles across the platform:
+
+| Role | Email | Password | Permissions & Features |
 | :--- | :--- | :--- | :--- |
-| **🛡️ Admin** | `admin@kaamdo.com` | `admin123` | Full Admin Control Center, user moderation, task management, escrow volume stats |
-| **📝 Poster** | `rahul@test.com` | `password123` | Post new tasks with AI classification & pricing, accept bids |
-| **🛠️ Worker** | `worker@test.com` | `password123` | Explore nearby jobs on map, match scoring, place bids, worker dashboard |
+| **🛡️ Admin** | `admin@kaamdo.com` | `admin123` | Full Admin Control Center, user moderation, role switching, task deletion, escrow tracking |
+| **📝 Poster** | `rahul@test.com` | `password123` | Create tasks with AI classification & price suggestion, review bids, accept bids |
+| **🛠️ Worker** | `worker@test.com` | `password123` | Map discovery, filter jobs by radius, match score calculation, place bids, worker dashboard |
 
 ---
 
-## Features
+## 🚀 Key Features
 
-- **Post Any Task** — Fix a fan, find a tutor, move furniture
-- **Real-Time Bidding** — Workers bid live via WebSocket
-- **AI Task Classification** — TF-IDF + Logistic Regression (85%+ accuracy)
-- **Fair Price Estimation** — RandomForest regression model
-- **Worker Match Scoring** — Weighted formula (skill fit + rating + proximity + experience)
-- **Map-Based Discovery** — Leaflet.js + OpenStreetMap
-- **Escrow Simulation** — Payment locked until task completion
-- **Mutual Ratings** — Both poster and worker rate each other
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React.js + Tailwind CSS (v4) |
-| Backend | Python Flask + Flask-SocketIO |
-| Database | SQLite (dev) / PostgreSQL (prod) |
-| Auth | JWT (PyJWT / flask-jwt-extended) |
-| Real-Time | Flask-SocketIO + socket.io-client |
-| Maps | Leaflet.js + OpenStreetMap |
-| AI/ML | scikit-learn + joblib |
-| Deployment | Render |
+- **Post Any Task** — Post tasks with images, budget, radius, and GPS geolocation coordinates.
+- **AI Task Classification** — TF-IDF vectorizer + Logistic Regression classifies task descriptions into 7 categories (86%+ test accuracy).
+- **Fair Price Estimation** — RandomForest regression model recommends a fair minimum and maximum price range based on category and radius.
+- **Worker Match Scoring** — Dynamic multi-factor matching score:
+  $$\text{Match Score} = 0.40 \times \text{Skill} + 0.30 \times \text{Rating} + 0.20 \times \text{Proximity} + 0.10 \times \text{Experience}$$
+- **Interactive Map Discovery** — Leaflet.js + OpenStreetMap integration with real-time distance calculations via Haversine formula.
+- **Real-Time Bidding** — WebSocket updates via Flask-SocketIO (`join_task`, `leave_task`, `new_bid`, `bid_accepted`).
+- **Simulated Escrow & Security** — Funds locked in escrow upon bid acceptance until completion.
+- **Mutual Ratings** — 5-star rating and review system calculating continuous average ratings.
+- **🛡️ Admin Control Center** — Dedicated `/admin` dashboard with platform statistics, user management, role elevation, and task moderation.
+- **Dual-Mode Database Architecture** — Runs seamlessly on local SQLite for offline development and automatically connects to Neon Serverless PostgreSQL in production.
 
 ---
 
-## Project Structure
+## 🛠️ Tech Stack
+
+| Layer | Technology | Details |
+| :--- | :--- | :--- |
+| **Frontend** | React 19, Vite, Tailwind CSS (v4) | SPA with React Router, Lucide icons, Context API |
+| **Backend** | Python 3.12+, Flask, Gunicorn | Modular Blueprints, gthread multi-threading worker |
+| **Database** | SQLite (Local Dev) / PostgreSQL (Neon Cloud) | Dual-mode adapter with auto-schema migration & connection pooling |
+| **Authentication** | JWT (`flask-jwt-extended`) | Token-based auth with role-based route protection |
+| **Real-Time** | Flask-SocketIO & Socket.io Client | WebSocket channels per task room |
+| **Geolocation & Maps** | Leaflet.js, OpenStreetMap | Interactive coordinates picker and radius filtering |
+| **Machine Learning** | `scikit-learn`, `joblib`, `numpy`, `pandas` | TF-IDF classification and RandomForest price estimation |
+| **Cloud Hosting** | Render | Static site for frontend + Web Service for Flask backend |
+
+---
+
+## 📁 Project Structure
 
 ```
 KaamDo/
 ├── backend/
-│   ├── app.py                  # Flask entry point
-│   ├── config.py               # Configuration
-│   ├── models/                 # Database models
-│   ├── routes/                 # API routes
+│   ├── app.py                  # Flask entry point & SocketIO initialization
+│   ├── config.py               # Config & environment variable loader
+│   ├── create_admin.py         # CLI utility to create admin users
+│   ├── requirements.txt        # Backend Python dependencies
+│   ├── render.yaml             # Render infrastructure-as-code definition
 │   ├── ai/
-│   │   ├── classifier.py       # Task classifier
-│   │   ├── price_estimator.py  # Price estimator
-│   │   ├── match_score.py      # Worker matching
-│   │   └── models/             # Saved .pkl files
-│   ├── notebooks/              # Training notebooks
-│   └── requirements.txt
+│   │   ├── classifier.py       # TF-IDF task text classifier
+│   │   ├── price_estimator.py  # RandomForest price estimation
+│   │   ├── match_score.py      # Worker match score algorithm
+│   │   └── models/             # Trained .pkl models
+│   ├── models/
+│   │   ├── database.py         # Dual-mode (PostgreSQL/SQLite) connection & migrations
+│   │   ├── user.py             # User CRUD & password hashing
+│   │   ├── task.py             # Task CRUD & distance queries
+│   │   ├── bid.py              # Bid placement & acceptance
+│   │   └── rating.py           # Rating submissions & calculations
+│   ├── routes/
+│   │   ├── auth.py             # Registration & login endpoints
+│   │   ├── tasks.py            # Task creation, listing & nearby filtering
+│   │   ├── bids.py             # Bidding workflow
+│   │   ├── ratings.py          # Rating & reviews
+│   │   ├── ai.py               # Classification & price estimation API
+│   │   └── admin.py            # Admin statistics & user moderation
+│   └── notebooks/              # AI training notebooks & scripts
 ├── src/                        # React frontend
 │   ├── pages/
-│   ├── components/
-│   ├── context/
-│   └── App.jsx
-├── index.html
-├── package.json
+│   │   ├── LandingPage.jsx     # Hero section & feature highlights
+│   │   ├── LoginPage.jsx       # User authentication
+│   │   ├── RegisterPage.jsx    # User registration with role selection
+│   │   ├── HomePage.jsx        # Map exploration & task feed
+│   │   ├── PostTaskPage.jsx    # Task creation with AI classification & pricing
+│   │   ├── TaskDetailPage.jsx  # Task details & live real-time bidding
+│   │   ├── WorkerDashboard.jsx # Worker job tracking & placed bids
+│   │   ├── ProfilePage.jsx     # User profile, skills & ratings
+│   │   └── AdminPage.jsx       # 🛡️ Admin Control Center
+│   ├── components/             # Reusable UI components (Navbar, TaskCard, Map, etc.)
+│   ├── context/                # AuthContext & global state
+│   ├── api/                    # Axios client & API helpers
+│   └── App.jsx                 # Client-side router configuration
+├── public/                     # Static assets & icons
+├── package.json                # Frontend dependencies
+├── render.yaml                 # Deployment blueprint configuration
 └── README.md
 ```
 
 ---
 
-## Setup & Installation
+## ⚙️ Setup & Installation
 
 ### Prerequisites
-- Python 3.10+
-- Node.js 18+
+- **Python**: 3.10 or higher
+- **Node.js**: 18.0 or higher
+- **Git**
 
-### Backend Setup
+### 1. Clone the Repository
+```bash
+git clone https://github.com/shreshthkchaudhary/KaamDo.git
+cd KaamDo
+```
 
+### 2. Backend Setup
 ```bash
 cd backend
 
-# Create virtual environment
+# Create & activate a virtual environment
+# Windows:
 python -m venv venv
-
-# Activate (Windows)
 .\venv\Scripts\activate
-# Activate (Mac/Linux)
+# macOS/Linux:
+python3 -m venv venv
 source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Train AI models
-python notebooks/train_classifier.py
-python notebooks/train_price_estimator.py
+# (Optional) Generate/Train AI models if missing:
+python notebooks/generate_notebooks.py
 
-# Run the server
+# Create a local Admin account (optional):
+python create_admin.py --name "Admin" --email "admin@kaamdo.com" --password "admin123"
+
+# Run Flask backend
 python app.py
 ```
+> The API will start at `http://localhost:5000`. By default, it automatically initializes a local `kaamdo.db` SQLite database if `DATABASE_URL` is not provided.
 
-Server starts at `http://localhost:5000`
-
-### Frontend Setup
-
+### 3. Frontend Setup
+In a new terminal window:
 ```bash
-# From project root
+# In the project root:
 npm install
 npm run dev
 ```
-
-Frontend starts at `http://localhost:5173` (proxies API to Flask)
+> The React application will start at `http://localhost:5173`.
 
 ---
 
-## API Endpoints
+## 🔐 Environment Variables
 
-### Auth
+Create a `backend/.env` file (or set them in your hosting provider like Render):
+
+```env
+# Optional: Set PostgreSQL connection string for Cloud Database (Neon/Supabase/RDS)
+# Leave empty or omit to automatically use local SQLite (kaamdo.db)
+DATABASE_URL="postgresql://user:password@host/database?sslmode=require"
+
+# Application Secrets
+SECRET_KEY="your-random-secret-key"
+JWT_SECRET_KEY="your-random-jwt-secret-key"
+
+# Allowed CORS origins (comma-separated for multiple)
+CORS_ORIGINS="http://localhost:5173,https://kaamdo.onrender.com"
+```
+
+---
+
+## 📡 API Endpoints Reference
+
+### Authentication
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Login, returns JWT |
-| GET | `/api/auth/me` | Get current user |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register a new user (`poster` or `worker`) |
+| `POST` | `/api/auth/login` | Login and receive JWT access token |
+| `GET` | `/api/auth/me` | Fetch currently authenticated user |
 
 ### Tasks
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/tasks` | Create task |
-| GET | `/api/tasks?lat=X&lng=Y&radius=Z` | Get nearby tasks |
-| GET | `/api/tasks/:id` | Get task detail |
-| PATCH | `/api/tasks/:id/status` | Update status |
+| :--- | :--- | :--- |
+| `POST` | `/api/tasks` | Create a new task (Poster/Admin only) |
+| `GET` | `/api/tasks?lat=X&lng=Y&radius=Z` | Get tasks with optional proximity filter |
+| `GET` | `/api/tasks/:id` | Fetch specific task details |
+| `PATCH` | `/api/tasks/:id/status` | Update task status (`open`, `assigned`, `completed`, `cancelled`) |
 
-### Bids
+### Bids & Escrow
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/bids` | Place a bid |
-| GET | `/api/tasks/:id/bids` | Get bids on task |
-| PATCH | `/api/bids/:id/accept` | Accept a bid |
+| :--- | :--- | :--- |
+| `POST` | `/api/bids` | Place a bid on a task (Worker/Admin only) |
+| `GET` | `/api/tasks/:id/bids` | Retrieve all bids placed for a task |
+| `PATCH` | `/api/bids/:id/accept` | Accept a bid (Locks budget into simulated escrow) |
 
-### AI
+### AI & Machine Learning
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/ai/classify` | Classify task text |
-| POST | `/api/ai/estimate-price` | Get price range |
-| POST | `/api/ai/match-workers` | Rank workers |
+| :--- | :--- | :--- |
+| `POST` | `/api/ai/classify` | Predict task category from description |
+| `POST` | `/api/ai/estimate-price` | Recommend fair min and max pricing |
+| `POST` | `/api/ai/match-workers` | Score and rank candidate workers for a task |
 
-### Ratings
+### 🛡️ Admin Control (Protected: `role: admin`)
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/ratings` | Submit rating |
-| GET | `/api/users/:id/ratings` | Get user ratings |
-
-### Admin (Protected: Requires Admin Role)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/stats` | Platform metrics (users, tasks, bids, escrow volume) |
-| GET | `/api/admin/users` | List all users across the platform |
-| PATCH | `/api/admin/users/:id/role` | Change user role (`poster`, `worker`, `admin`) |
-| DELETE | `/api/admin/users/:id` | Delete user account and associated records |
-| GET | `/api/admin/tasks` | List all tasks with poster names & statuses |
-| DELETE | `/api/admin/tasks/:id` | Force delete task from platform |
+| :--- | :--- | :--- |
+| `GET` | `/api/admin/stats` | Platform-wide analytics (user counts, active tasks, escrow volume) |
+| `GET` | `/api/admin/users` | List all registered users |
+| `PATCH` | `/api/admin/users/:id/role` | Change user role (`poster`, `worker`, `admin`) |
+| `DELETE` | `/api/admin/users/:id` | Permanently remove a user account |
+| `GET` | `/api/admin/tasks` | List all tasks with status and poster info |
+| `DELETE` | `/api/admin/tasks/:id` | Remove a task and associated bids |
 
 ---
 
-## AI Models
+## 🧠 AI Models Architecture
 
-### Task Classifier
-- **Model**: TF-IDF + Logistic Regression
-- **Training Data**: 315 labeled task descriptions
-- **Categories**: Home Repair, Education, Delivery, Labour & Moving, Cleaning, Tech Help, General
-- **Accuracy**: ~86%
+### 1. Task Classification Model
+- **Algorithm**: TF-IDF Vectorizer + Multinomial Logistic Regression
+- **Categories**: `Home Repair`, `Education`, `Delivery`, `Labour & Moving`, `Cleaning`, `Tech Help`, `General`
+- **Feature Pipeline**: Lowercasing, stopword filtering, unigram + bigram tokenization
+- **Accuracy**: ~86% on cross-validation
 
-### Fair Price Estimator
-- **Model**: RandomForest Regressor
-- **Features**: Category (encoded), radius_km
-- **Training Data**: 500 synthetic task records
+### 2. Fair Price Estimator
+- **Algorithm**: Random Forest Regressor (`n_estimators=100`)
+- **Inputs**: One-hot encoded task category, service radius ($km$)
+- **Output**: Suggested price envelope (Minimum and Maximum recommended bounds)
 
-### Worker Match Score
-- **Method**: Weighted formula (no ML)
-- **Weights**: Skill match (40%) + Rating (30%) + Proximity (20%) + Experience (10%)
-
----
-
-## Team
-
-Built by first-year CSE students as a capstone project.
+### 3. Worker Match Score Formula
+Transparent weighted multi-factor heuristic:
+$$\text{Score} = 0.40 \cdot S + 0.30 \cdot R + 0.20 \cdot P + 0.10 \cdot E$$
+- $S$: Skill exact/partial overlap
+- $R$: Normalized 5-star rating
+- $P$: Distance attenuation score based on proximity
+- $E$: Completed tasks experience factor
 
 ---
 
-## License
+## 👥 Contributors & Acknowledgements
 
-MIT
+- **Developer**: Shreshth Kumar Chaudhary
+- **Faculty Mentor**: Mr. Deepak Manu
+- **Institution**: B.Tech CSE Capstone Project
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
