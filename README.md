@@ -2,10 +2,25 @@
 
 A full-stack hyperlocal task marketplace where users post tasks, nearby workers bid, and AI powers classification, pricing, and matching.
 
+🌐 **Live Demo**: [https://kaamdo.onrender.com](https://kaamdo.onrender.com)  
+⚡ **Cloud Database**: Managed PostgreSQL on Neon Cloud  
+🛡️ **Admin Panel**: [https://kaamdo.onrender.com/admin](https://kaamdo.onrender.com/admin)
+
 ![KaamDo](https://img.shields.io/badge/KaamDo-Hyperlocal_Marketplace-1a5c38?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-Flask-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=flat-square)
+![Database](https://img.shields.io/badge/PostgreSQL-Neon_Cloud-00E599?style=flat-square)
 ![AI](https://img.shields.io/badge/AI-scikit--learn-orange?style=flat-square)
+
+---
+
+## 🔑 Demo Accounts for Evaluation
+
+| Role | Email | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **🛡️ Admin** | `admin@kaamdo.com` | `admin123` | Full Admin Control Center, user moderation, task management, escrow volume stats |
+| **📝 Poster** | `rahul@test.com` | `password123` | Post new tasks with AI classification & pricing, accept bids |
+| **🛠️ Worker** | `worker@test.com` | `password123` | Explore nearby jobs on map, match scoring, place bids, worker dashboard |
 
 ---
 
@@ -145,6 +160,16 @@ Frontend starts at `http://localhost:5173` (proxies API to Flask)
 |--------|----------|-------------|
 | POST | `/api/ratings` | Submit rating |
 | GET | `/api/users/:id/ratings` | Get user ratings |
+
+### Admin (Protected: Requires Admin Role)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/admin/stats` | Platform metrics (users, tasks, bids, escrow volume) |
+| GET | `/api/admin/users` | List all users across the platform |
+| PATCH | `/api/admin/users/:id/role` | Change user role (`poster`, `worker`, `admin`) |
+| DELETE | `/api/admin/users/:id` | Delete user account and associated records |
+| GET | `/api/admin/tasks` | List all tasks with poster names & statuses |
+| DELETE | `/api/admin/tasks/:id` | Force delete task from platform |
 
 ---
 
