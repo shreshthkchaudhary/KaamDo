@@ -49,9 +49,21 @@ export const estimatePrice = (category, radius_km) =>
 export const matchWorkers = (task_id) =>
   api.post('/ai/match-workers', { task_id });
 
-// ── Ratings ──
+// ── Ratings & Profiles ──
+export const getUserProfile = (userId) => api.get(`/users/${userId}`);
 export const submitRating = (data) => api.post('/ratings', data);
 export const getUserRatings = (userId) => api.get(`/users/${userId}/ratings`);
+
+// ── Favorites ──
+export const getFavoriteWorkers = () => api.get('/favorites');
+export const getFavoriteWorkerIds = () => api.get('/favorites/ids');
+export const addFavoriteWorker = (workerId) => api.post(`/favorites/${workerId}`);
+export const removeFavoriteWorker = (workerId) => api.delete(`/favorites/${workerId}`);
+
+// ── Chatroom ──
+export const getChatRooms = () => api.get('/chat/rooms');
+export const getRoomMessages = (roomId) => api.get(`/chat/rooms/${roomId}/messages`);
+export const sendChatMessage = (data) => api.post('/chat/messages', data);
 
 // ── Admin ──
 export const getAdminStats = () => api.get('/admin/stats');

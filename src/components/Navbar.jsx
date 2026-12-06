@@ -48,12 +48,30 @@ export default function Navbar() {
                   </Link>
                 )}
 
+                {(user.role === 'poster' || user.role === 'admin') && (
+                  <Link
+                    to="/favorites"
+                    className="px-3 py-2 text-sm font-medium text-text-muted hover:text-primary
+                               transition-colors duration-200 whitespace-nowrap"
+                  >
+                    ❤️ Favourites
+                  </Link>
+                )}
+
+                <Link
+                  to="/chat"
+                  className="px-3 py-2 text-sm font-medium text-text-muted hover:text-primary
+                             transition-colors duration-200 whitespace-nowrap"
+                >
+                  💬 Chat
+                </Link>
+
                 {user.role === 'poster' && (
                   <Link
                     to="/post-task"
                     className="px-4 py-2 text-sm font-semibold text-white bg-primary
                                rounded-xl hover:bg-primary-light transition-all duration-200
-                               shadow-md hover:shadow-lg"
+                               shadow-md hover:shadow-lg whitespace-nowrap"
                   >
                     + Post Task
                   </Link>

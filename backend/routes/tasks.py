@@ -66,6 +66,43 @@ def create_new_task():
         photo_path=photo_path
     )
 
+    # Optional direct assignment to a favourite worker
+    assigned_worker_id = data.get('assigned_worker_id')
+    if assigned_worker_id not in (None, '', 'null'):
+        try:
+            worker_id_int = int(assigned_worker_id)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Invalid assigned_worker_id'}), 400
+        worker = get_user_by_id(worker_id_int)
+        if not worker or worker['role'] not in ('worker', 'admin'):
+            return jsonify({'error': 'Assigned worker not found'}), 404
+        from models.bid import create_bid, accept_bid
+        from ai.match_score import calculate_match_score
+        match = calculate_match_score(
+            {
+                'skills': worker.get('skills', ''),
+                'avg_rating': worker.get('avg_rating', 0),
+                'lat': worker.get('lat', 0),
+                'lng': worker.get('lng', 0),
+                'total_tasks': worker.get('total_tasks', 0),
+            },
+            {
+                'category': data.get('category', ''),
+                'lat': float(data['lat']),
+                'lng': float(data['lng']),
+                'radius_km': float(data.get('radius_km', 5)),
+            },
+        )
+        bid_id = create_bid(
+            task_id=task_id,
+            worker_id=worker_id_int,
+            amount=float(data['budget']),
+            message='Direct assignment to favourite worker',
+            match_score=match,
+        )
+        accept_bid(bid_id)
+        update_task_status(task_id, 'assigned')
+
     task = get_task_by_id(task_id)
     return jsonify({'task': dict(task)}), 201
 

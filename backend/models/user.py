@@ -63,6 +63,8 @@ def get_all_users():
 
 def delete_user(user_id):
     """Delete a user and cascade related records."""
+    execute_db("DELETE FROM messages WHERE sender_id = ? OR recipient_id = ?", (user_id, user_id))
+    execute_db("DELETE FROM favorite_workers WHERE poster_id = ? OR worker_id = ?", (user_id, user_id))
     execute_db("DELETE FROM ratings WHERE rater_id = ? OR ratee_id = ?", (user_id, user_id))
     execute_db("DELETE FROM bids WHERE worker_id = ?", (user_id,))
     execute_db("DELETE FROM tasks WHERE poster_id = ?", (user_id,))

@@ -10,6 +10,8 @@ import TaskDetailPage from './pages/TaskDetailPage';
 import WorkerDashboard from './pages/WorkerDashboard';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
+import FavoritesPage from './pages/FavoritesPage';
+import ChatPage from './pages/ChatPage';
 
 
 function App() {
@@ -28,6 +30,8 @@ function App() {
             <Route path="/tasks/:id" element={<TaskDetailPage />} />
             <Route path="/worker/dashboard" element={<WorkerDashboard />} />
             <Route path="/profile/:id" element={<ProfilePage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/chat" element={<ChatPage />} />
             <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </div>

@@ -1,24 +1,34 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { createTask, classifyTask, estimatePrice } from '../api';
+import { createTask, classifyTask, estimatePrice, getFavoriteWorkers } from '../api';
 
 export default function PostTaskPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialWorkerId = searchParams.get('workerId') || '';
+
   const [form, setForm] = useState({
     title: '', description: '', budget: '', lat: '', lng: '', radius_km: '5',
+    assigned_worker_id: initialWorkerId,
   });
+  const [favorites, setFavorites] = useState([]);
   const [aiResult, setAiResult] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState(null);
 
-  // Auto-fill location from user profile
+  // Auto-fill location from user profile & fetch favourite workers
   useEffect(() => {
     if (user?.lat && user?.lng) {
       setForm((f) => ({ ...f, lat: String(user.lat), lng: String(user.lng) }));
+    }
+    if (user && ['poster', 'admin'].includes(user.role)) {
+      getFavoriteWorkers()
+        .then((res) => setFavorites(res.data.favorites || []))
+        .catch(() => {});
     }
   }, [user]);
 
@@ -78,6 +88,9 @@ export default function PostTaskPage() {
         formData.append('category', aiResult.category);
         formData.append('suggested_price_min', aiResult.min_price);
         formData.append('suggested_price_max', aiResult.max_price);
+      }
+      if (form.assigned_worker_id) {
+        formData.append('assigned_worker_id', form.assigned_worker_id);
       }
       if (photo) {
         formData.append('photo', photo);
@@ -228,6 +241,34 @@ export default function PostTaskPage() {
                        file:font-semibold file:cursor-pointer hover:file:bg-primary/10"
           />
         </div>
+
+        {/* Direct assign to favourite worker */}
+        {favorites.length > 0 && (
+          <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+            <label className="block text-sm font-semibold text-dark">
+              ❤️ Direct Assign to a Favourite Worker{' '}
+              <span className="text-text-muted font-normal">(optional)</span>
+            </label>
+            <select
+              value={form.assigned_worker_id}
+              onChange={(e) => setForm({ ...form, assigned_worker_id: e.target.value })}
+              className="w-full px-4 py-2.5 rounded-xl border border-amber-200 bg-white
+                         focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm"
+            >
+              <option value="">Open to all nearby workers (Bidding)</option>
+              {favorites.map((w) => (
+                <option key={w.id} value={String(w.id)}>
+                  {w.name} — ★ {w.avg_rating || 0} ({w.skills || 'Worker'})
+                </option>
+              ))}
+            </select>
+            {form.assigned_worker_id && (
+              <p className="text-xs text-amber-800 font-medium">
+                ⚡ This task will be assigned directly with ₹{form.budget || 0} locked in escrow — skipping public bidding.
+              </p>
+            )}
+          </div>
+        )}
 
         <button
           type="submit" disabled={submitting}

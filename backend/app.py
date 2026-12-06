@@ -33,6 +33,8 @@ from routes.bids import bids_bp
 from routes.ratings import ratings_bp
 from routes.ai import ai_bp
 from routes.admin import admin_bp
+from routes.favorites import favorites_bp
+from routes.chat import chat_bp
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(tasks_bp)
@@ -40,6 +42,8 @@ app.register_blueprint(bids_bp)
 app.register_blueprint(ratings_bp)
 app.register_blueprint(ai_bp)
 app.register_blueprint(admin_bp)
+app.register_blueprint(favorites_bp)
+app.register_blueprint(chat_bp)
 
 
 # ── Serve uploaded files ──
@@ -63,6 +67,22 @@ def handle_leave_task(data):
     task_id = data.get('task_id')
     if task_id:
         leave_room(f"task_{task_id}")
+
+
+@socketio.on('join_chat')
+def handle_join_chat(data):
+    """Client joins a chat room (community, task_<id>, or dm_<a>_<b>)."""
+    room_id = data.get('room_id')
+    if room_id:
+        join_room(f"chat_{room_id}")
+
+
+@socketio.on('leave_chat')
+def handle_leave_chat(data):
+    """Client leaves a chat room."""
+    room_id = data.get('room_id')
+    if room_id:
+        leave_room(f"chat_{room_id}")
 
 
 # ── Health check ──

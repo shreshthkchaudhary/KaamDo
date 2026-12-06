@@ -97,6 +97,24 @@ def init_db():
                 comment TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            CREATE TABLE IF NOT EXISTS favorite_workers (
+                id SERIAL PRIMARY KEY,
+                poster_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                worker_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(poster_id, worker_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS messages (
+                id SERIAL PRIMARY KEY,
+                room_id TEXT NOT NULL,
+                sender_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                recipient_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE,
+                content TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
         """)
         conn.commit()
         cursor.close()
@@ -155,6 +173,24 @@ def init_db():
             task_id INTEGER REFERENCES tasks(id),
             score INTEGER CHECK(score BETWEEN 1 AND 5),
             comment TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS favorite_workers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            poster_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            worker_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(poster_id, worker_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            room_id TEXT NOT NULL,
+            sender_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            recipient_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+            task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE,
+            content TEXT NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
     """)

@@ -1,16 +1,29 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
-import { getTask, getTaskBids, placeBid, acceptBid, updateTaskStatus, submitRating } from '../api';
+import {
+  getTask,
+  getTaskBids,
+  placeBid,
+  acceptBid,
+  updateTaskStatus,
+  submitRating,
+  getFavoriteWorkerIds,
+  addFavoriteWorker,
+  removeFavoriteWorker,
+} from '../api';
 import { useAuth } from '../context/AuthContext';
 import BidCard from '../components/BidCard';
+import ChatBox from '../components/ChatBox';
 import StarRating from '../components/StarRating';
 
 export default function TaskDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [task, setTask] = useState(null);
   const [bids, setBids] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [bidForm, setBidForm] = useState({ amount: '', message: '' });
   const [bidding, setBidding] = useState(false);
@@ -49,6 +62,14 @@ export default function TaskDetailPage() {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (user && ['poster', 'admin'].includes(user.role)) {
+      getFavoriteWorkerIds()
+        .then((res) => setFavoriteIds(res.data.worker_ids || []))
+        .catch(() => {});
+    }
+  }, [user]);
+
   const fetchData = async () => {
     try {
       const [taskRes, bidsRes] = await Promise.all([
@@ -56,10 +77,31 @@ export default function TaskDetailPage() {
       ]);
       setTask(taskRes.data.task);
       setBids(bidsRes.data.bids);
+
+      if (user && ['poster', 'admin'].includes(user.role)) {
+        getFavoriteWorkerIds()
+          .then((res) => setFavoriteIds(res.data.worker_ids || []))
+          .catch(() => {});
+      }
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleFavorite = async (workerId) => {
+    const currentlyFav = favoriteIds.includes(workerId);
+    try {
+      if (currentlyFav) {
+        await removeFavoriteWorker(workerId);
+        setFavoriteIds((prev) => prev.filter((fid) => fid !== workerId));
+      } else {
+        await addFavoriteWorker(workerId);
+        setFavoriteIds((prev) => [...prev, workerId]);
+      }
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to update favourite');
     }
   };
 
@@ -177,7 +219,9 @@ export default function TaskDetailPage() {
         <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
           <span>📍 {task.lat?.toFixed(4)}, {task.lng?.toFixed(4)}</span>
           <span>📏 {task.radius_km} km radius</span>
-          <span>👤 Posted by {task.poster_name}</span>
+          <Link to={`/profile/${task.poster_id}`} className="hover:text-primary font-medium">
+            👤 Posted by {task.poster_name}
+          </Link>
         </div>
 
         {task.photo_path && (
@@ -206,10 +250,30 @@ export default function TaskDetailPage() {
         )}
 
         {task.status === 'completed' && acceptedBid && (
-          <div className="mt-4 p-4 rounded-xl bg-success/10 border border-success/30">
+          <div className="mt-4 p-4 rounded-xl bg-success/10 border border-success/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="font-semibold text-success">
-              ✅ ₹{acceptedBid.amount} released to worker
+              ✅ ₹{acceptedBid.amount} released to {acceptedBid.worker_name}
             </p>
+            {isOwnTask && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => handleToggleFavorite(acceptedBid.worker_id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition-all
+                    ${favoriteIds.includes(acceptedBid.worker_id)
+                      ? 'bg-rose-50 text-rose-600 border-rose-200'
+                      : 'bg-white text-dark border-cream-dark hover:border-rose-300'
+                    }`}
+                >
+                  {favoriteIds.includes(acceptedBid.worker_id) ? '❤️ Favourited Worker' : '🤍 Save Worker'}
+                </button>
+                <button
+                  onClick={() => navigate(`/post-task?workerId=${acceptedBid.worker_id}`)}
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary-light cursor-pointer transition-all"
+                >
+                  🔁 Assign Task Again
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -233,6 +297,10 @@ export default function TaskDetailPage() {
                   bid={bid}
                   isOwnTask={isOwnTask}
                   onAccept={handleAcceptBid}
+                  canFavorite={user && ['poster', 'admin'].includes(user.role) && user.id !== bid.worker_id}
+                  isFavorited={favoriteIds.includes(bid.worker_id)}
+                  onToggleFavorite={handleToggleFavorite}
+                  showChat={Boolean(user && user.id !== bid.worker_id)}
                 />
               ))
             )}
@@ -329,6 +397,18 @@ export default function TaskDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Real-time Task Chatroom */}
+      {user && (
+        <div className="mt-8">
+          <ChatBox
+            roomId={`task_${id}`}
+            title={`Task Chatroom — ${task.title}`}
+            subtitle="Discuss job details, timings, or questions live with participants"
+            heightClass="h-[380px]"
+          />
+        </div>
+      )}
     </div>
   );
 }

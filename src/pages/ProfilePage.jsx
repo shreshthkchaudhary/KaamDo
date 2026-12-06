@@ -1,33 +1,71 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { getUserRatings } from '../api';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  getUserProfile,
+  getUserRatings,
+  getFavoriteWorkerIds,
+  addFavoriteWorker,
+  removeFavoriteWorker,
+} from '../api';
 import { useAuth } from '../context/AuthContext';
 import StarRating from '../components/StarRating';
 
 export default function ProfilePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user: currentUser } = useAuth();
+  const [profileUser, setProfileUser] = useState(null);
   const [ratings, setRatings] = useState([]);
   const [avgRating, setAvgRating] = useState(0);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favLoading, setFavLoading] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // For now, show current user's info (we'd need a get user endpoint for other profiles)
-  const isOwnProfile = currentUser && String(currentUser.id) === id;
-  const profileUser = isOwnProfile ? currentUser : null;
+  const isOwnProfile = currentUser && String(currentUser.id) === String(id);
 
   useEffect(() => {
-    fetchRatings();
-  }, [id]);
+    fetchProfileAndRatings();
+  }, [id, currentUser]);
 
-  const fetchRatings = async () => {
+  const fetchProfileAndRatings = async () => {
+    setLoading(true);
     try {
-      const res = await getUserRatings(id);
-      setRatings(res.data.ratings);
-      setAvgRating(res.data.avg_rating);
+      const [profileRes, ratingsRes] = await Promise.all([
+        getUserProfile(id),
+        getUserRatings(id),
+      ]);
+      setProfileUser(profileRes.data.user);
+      setRatings(ratingsRes.data.ratings || []);
+      setAvgRating(ratingsRes.data.avg_rating || 0);
+
+      if (currentUser && ['poster', 'admin'].includes(currentUser.role) && String(currentUser.id) !== String(id)) {
+        const favRes = await getFavoriteWorkerIds();
+        setIsFavorited((favRes.data.worker_ids || []).includes(Number(id)));
+      }
     } catch (err) {
       console.error(err);
+      if (isOwnProfile) {
+        setProfileUser(currentUser);
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    setFavLoading(true);
+    try {
+      if (isFavorited) {
+        await removeFavoriteWorker(id);
+        setIsFavorited(false);
+      } else {
+        await addFavoriteWorker(id);
+        setIsFavorited(true);
+      }
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not update favourite');
+    } finally {
+      setFavLoading(false);
     }
   };
 
@@ -38,6 +76,13 @@ export default function ProfilePage() {
       </div>
     );
   }
+
+  const canInteractWithWorker =
+    currentUser &&
+    !isOwnProfile &&
+    ['poster', 'admin'].includes(currentUser.role) &&
+    profileUser &&
+    ['worker', 'admin'].includes(profileUser.role);
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 animate-fadeInUp">
@@ -50,7 +95,9 @@ export default function ProfilePage() {
         <h1 className="text-2xl font-bold font-[Syne] text-dark">
           {profileUser?.name || `User #${id}`}
         </h1>
-        <p className="text-text-muted mt-1">{profileUser?.email}</p>
+        {isOwnProfile && profileUser?.email && (
+          <p className="text-text-muted mt-1">{profileUser.email}</p>
+        )}
 
         <div className="flex items-center justify-center gap-6 mt-4">
           <div className="text-center">
@@ -81,6 +128,39 @@ export default function ProfilePage() {
                 </span>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Quick actions for viewing another user */}
+        {currentUser && !isOwnProfile && profileUser && (
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {canInteractWithWorker && (
+              <>
+                <button
+                  onClick={handleToggleFavorite}
+                  disabled={favLoading}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer border
+                    ${isFavorited
+                      ? 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'
+                      : 'bg-white text-dark border-cream-dark hover:border-rose-300'
+                    }`}
+                >
+                  {isFavorited ? '❤️ Favourited Worker' : '🤍 Favourite Worker'}
+                </button>
+                <button
+                  onClick={() => navigate(`/post-task?workerId=${profileUser.id}`)}
+                  className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary-light transition-all shadow-md cursor-pointer"
+                >
+                  🔁 Assign Task
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => navigate(`/chat?dm=${profileUser.id}`)}
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-50 text-primary hover:bg-primary/15 transition-all cursor-pointer"
+            >
+              💬 Chat with {profileUser.name}
+            </button>
           </div>
         )}
       </div>

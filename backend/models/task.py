@@ -51,7 +51,8 @@ def update_task_category(task_id, category, suggested_min=None, suggested_max=No
 
 
 def delete_task(task_id):
-    """Delete a task and its associated bids and ratings."""
+    """Delete a task and its associated messages, bids, and ratings."""
+    execute_db("DELETE FROM messages WHERE task_id = ?", (task_id,))
     execute_db("DELETE FROM ratings WHERE task_id = ?", (task_id,))
     execute_db("DELETE FROM bids WHERE task_id = ?", (task_id,))
     execute_db("DELETE FROM tasks WHERE id = ?", (task_id,))

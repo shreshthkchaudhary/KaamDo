@@ -53,6 +53,24 @@ def submit_rating():
     return jsonify({'message': 'Rating submitted', 'rating_id': rating_id}), 201
 
 
+@ratings_bp.route('/api/users/<int:user_id>', methods=['GET'])
+def get_public_user_profile(user_id):
+    user = get_user_by_id(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    return jsonify({
+        'user': {
+            'id': user['id'],
+            'name': user['name'],
+            'role': user['role'],
+            'skills': user['skills'],
+            'avg_rating': user['avg_rating'],
+            'total_tasks': user['total_tasks'],
+            'created_at': user['created_at'],
+        }
+    }), 200
+
+
 @ratings_bp.route('/api/users/<int:user_id>/ratings', methods=['GET'])
 def user_ratings(user_id):
     user = get_user_by_id(user_id)
