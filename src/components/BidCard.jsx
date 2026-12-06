@@ -25,9 +25,14 @@ export default function BidCard({
             {bid.worker_name?.charAt(0)?.toUpperCase()}
           </div>
           <div>
-            <p className="font-semibold text-dark group-hover:text-primary transition-colors">
-              {bid.worker_name}
-            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-semibold text-dark group-hover:text-primary transition-colors">
+                {bid.worker_name}
+              </p>
+              <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary-50 text-primary">
+                {bid.worker_code || `KD-${String(bid.worker_id).padStart(4, '0')}`}
+              </span>
+            </div>
             <StarRating rating={bid.worker_rating || 0} size="sm" />
           </div>
         </Link>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getChatRooms, getUserProfile } from '../api';
+import { getChatRooms, getUserProfile, searchUsers } from '../api';
 import { useAuth } from '../context/AuthContext';
 import ChatBox from '../components/ChatBox';
 
@@ -17,6 +17,8 @@ export default function ChatPage() {
 
   const [taskRooms, setTaskRooms] = useState([]);
   const [dmPeers, setDmPeers] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
   const [activeRoom, setActiveRoom] = useState({
     roomId: 'community',
     title: 'Community Lounge',
@@ -28,6 +30,23 @@ export default function ChatPage() {
     if (!user) return;
     loadRooms();
   }, [user, dmParam, taskParam]);
+
+  useEffect(() => {
+    const q = userSearch.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchUsers({ q });
+        setSearchResults((res.data.users || []).filter((u) => u.id !== user?.id));
+      } catch {
+        setSearchResults([]);
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [userSearch, user]);
 
   const loadRooms = async () => {
     setLoading(true);
@@ -126,6 +145,43 @@ export default function ChatPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-text-muted px-2 mb-2">
               Direct Messages ({dmPeers.length})
             </p>
+            <div className="px-1 mb-2.5">
+              <input
+                type="text"
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                placeholder="🔍 Find by ID (KD-0003) or name..."
+                className="w-full px-3 py-2 rounded-xl border border-cream-dark bg-cream/40 text-xs
+                           focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+              {searchResults.length > 0 && (
+                <div className="mt-1.5 rounded-xl border border-cream-dark bg-white shadow-sm divide-y divide-cream-dark/50 max-h-40 overflow-y-auto">
+                  {searchResults.map((u) => (
+                    <button
+                      key={u.id}
+                      onClick={() => {
+                        if (!dmPeers.some((p) => p.id === u.id)) {
+                          setDmPeers((prev) => [u, ...prev]);
+                        }
+                        setActiveRoom({
+                          roomId: buildDmRoomId(user.id, u.id),
+                          title: u.name,
+                          subtitle: `Direct chat · ${u.user_code || `KD-${String(u.id).padStart(4, '0')}`} · ${u.role?.toUpperCase()}`,
+                        });
+                        setUserSearch('');
+                        setSearchResults([]);
+                      }}
+                      className="w-full text-left px-3 py-2 text-xs hover:bg-primary-50 flex items-center justify-between cursor-pointer"
+                    >
+                      <span className="font-semibold text-dark truncate">{u.name}</span>
+                      <span className="font-mono text-[10px] text-primary font-semibold ml-2">
+                        {u.user_code || `KD-${String(u.id).padStart(4, '0')}`}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             {loading ? (
               <p className="text-xs text-text-muted px-2">Loading...</p>
             ) : dmPeers.length === 0 ? (

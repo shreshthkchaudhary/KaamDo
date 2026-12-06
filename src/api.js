@@ -50,6 +50,7 @@ export const matchWorkers = (task_id) =>
   api.post('/ai/match-workers', { task_id });
 
 // ── Ratings & Profiles ──
+export const searchUsers = (params) => api.get('/users/search', { params });
 export const getUserProfile = (userId) => api.get(`/users/${userId}`);
 export const submitRating = (data) => api.post('/ratings', data);
 export const getUserRatings = (userId) => api.get(`/users/${userId}/ratings`);

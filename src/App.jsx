@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 import FavoritesPage from './pages/FavoritesPage';
 import ChatPage from './pages/ChatPage';
+import PeoplePage from './pages/PeoplePage';
 
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
             <Route path="/profile/:id" element={<ProfilePage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/people" element={<PeoplePage />} />
             <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </div>

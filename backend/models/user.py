@@ -5,13 +5,15 @@ from models.database import query_db, execute_db
 
 
 def create_user(name, email, password, role, skills=None, lat=None, lng=None):
-    """Create a new user and return their id."""
+    """Create a new user, assign a unique user_code (KD-XXXX), and return their id."""
     password_hash = generate_password_hash(password)
     user_id = execute_db(
         """INSERT INTO users (name, email, password_hash, role, skills, lat, lng)
            VALUES (?, ?, ?, ?, ?, ?, ?)""",
         (name, email, password_hash, role, skills, lat, lng)
     )
+    user_code = f"KD-{user_id:04d}"
+    execute_db("UPDATE users SET user_code = ? WHERE id = ?", (user_code, user_id))
     return user_id
 
 
@@ -58,7 +60,44 @@ def get_workers_near(lat, lng, radius_km):
 
 def get_all_users():
     """Return all users ordered by creation date descending."""
-    return query_db("SELECT id, name, email, role, skills, lat, lng, avg_rating, total_tasks, created_at FROM users ORDER BY created_at DESC")
+    return query_db("SELECT id, user_code, name, email, role, skills, lat, lng, avg_rating, total_tasks, created_at FROM users ORDER BY created_at DESC")
+
+
+def search_users(query="", role=None, limit=40):
+    """Search users by unique user_code, numeric id, name, or skills."""
+    q = (query or "").strip()
+    conditions = []
+    params = []
+
+    if role in ("poster", "worker", "admin"):
+        conditions.append("role = ?")
+        params.append(role)
+
+    if q:
+        like_q = f"%{q}%"
+        # Support searching by numeric ID or KD-XXXX code directly
+        stripped = q.upper().replace("KD-", "").strip()
+        if stripped.isdigit():
+            conditions.append(
+                "(LOWER(COALESCE(user_code, '')) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?) OR LOWER(COALESCE(skills, '')) LIKE LOWER(?) OR id = ?)"
+            )
+            params.extend([like_q, like_q, like_q, int(stripped)])
+        else:
+            conditions.append(
+                "(LOWER(COALESCE(user_code, '')) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?) OR LOWER(COALESCE(skills, '')) LIKE LOWER(?))"
+            )
+            params.extend([like_q, like_q, like_q])
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    sql = f"""
+        SELECT id, user_code, name, role, skills, avg_rating, total_tasks, created_at
+        FROM users
+        {where_clause}
+        ORDER BY avg_rating DESC, total_tasks DESC, id ASC
+        LIMIT ?
+    """
+    params.append(limit)
+    return query_db(sql, tuple(params))
 
 
 def delete_user(user_id):

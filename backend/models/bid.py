@@ -16,7 +16,8 @@ def create_bid(task_id, worker_id, amount, message=None, match_score=None):
 def get_bids_for_task(task_id):
     """Return all bids on a task, with worker info."""
     return query_db(
-        """SELECT b.*, u.name as worker_name, u.avg_rating as worker_rating,
+        """SELECT b.*, u.name as worker_name, u.user_code as worker_code,
+                  u.avg_rating as worker_rating,
                   u.skills as worker_skills, u.total_tasks as worker_total_tasks
            FROM bids b JOIN users u ON b.worker_id = u.id
            WHERE b.task_id = ?

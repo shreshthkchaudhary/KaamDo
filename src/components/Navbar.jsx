@@ -37,6 +37,14 @@ export default function Navbar() {
                     Tasks
                   </Link>
 
+                  <Link
+                    to="/people"
+                    className="px-3 py-2 text-sm font-medium text-text-muted hover:text-primary
+                               transition-colors duration-200 whitespace-nowrap"
+                  >
+                    🔍 Find People
+                  </Link>
+
                 {user.role === 'admin' && (
                   <Link
                     to="/admin"

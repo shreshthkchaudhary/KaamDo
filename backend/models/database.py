@@ -52,6 +52,7 @@ def init_db():
                 email TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
                 role VARCHAR(20) CHECK(role IN ('poster', 'worker', 'admin')) NOT NULL,
+                user_code VARCHAR(32) UNIQUE,
                 skills TEXT,
                 lat REAL,
                 lng REAL,
@@ -115,7 +116,12 @@ def init_db():
                 content TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS user_code VARCHAR(32) UNIQUE;
         """)
+        cursor.execute("SELECT id FROM users WHERE user_code IS NULL")
+        for (uid,) in cursor.fetchall():
+            cursor.execute("UPDATE users SET user_code = %s WHERE id = %s", (f"KD-{uid:04d}", uid))
         conn.commit()
         cursor.close()
         conn.close()
@@ -130,6 +136,7 @@ def init_db():
             email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
             role TEXT CHECK(role IN ('poster', 'worker', 'admin')) NOT NULL,
+            user_code TEXT UNIQUE,
             skills TEXT,
             lat REAL,
             lng REAL,
@@ -219,6 +226,17 @@ def init_db():
         cursor.execute("DROP TABLE users")
         cursor.execute("ALTER TABLE users_migrated RENAME TO users")
         cursor.execute("PRAGMA foreign_keys=ON")
+
+    # Add user_code column if migrating from older SQLite database and backfill
+    cursor.execute("PRAGMA table_info(users)")
+    cols = [col[1] for col in cursor.fetchall()]
+    if "user_code" not in cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN user_code TEXT")
+        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_user_code ON users(user_code)")
+
+    cursor.execute("SELECT id FROM users WHERE user_code IS NULL")
+    for (uid,) in cursor.fetchall():
+        cursor.execute("UPDATE users SET user_code = ? WHERE id = ?", (f"KD-{uid:04d}", uid))
 
     conn.commit()
     conn.close()

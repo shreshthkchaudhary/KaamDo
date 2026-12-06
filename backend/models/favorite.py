@@ -41,7 +41,7 @@ def get_favorite_workers(poster_id):
     """Return all favorited workers with profile details and past task stats."""
     return query_db(
         """SELECT f.id as favorite_id, f.created_at as favorited_at,
-                  u.id, u.name, u.email, u.role, u.skills, u.lat, u.lng,
+                  u.id, u.user_code, u.name, u.email, u.role, u.skills, u.lat, u.lng,
                   u.avg_rating, u.total_tasks
            FROM favorite_workers f
            JOIN users u ON f.worker_id = u.id

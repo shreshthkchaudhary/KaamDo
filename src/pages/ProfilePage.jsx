@@ -19,6 +19,7 @@ export default function ProfilePage() {
   const [avgRating, setAvgRating] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const isOwnProfile = currentUser && String(currentUser.id) === String(id);
@@ -95,8 +96,27 @@ export default function ProfilePage() {
         <h1 className="text-2xl font-bold font-[Syne] text-dark">
           {profileUser?.name || `User #${id}`}
         </h1>
+        {profileUser && (
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-primary-50 text-primary border border-primary/20">
+              Unique ID: {profileUser.user_code || `KD-${String(profileUser.id || id).padStart(4, '0')}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const code = profileUser.user_code || `KD-${String(profileUser.id || id).padStart(4, '0')}`;
+                navigator.clipboard?.writeText(code);
+                setCopiedId(true);
+                setTimeout(() => setCopiedId(false), 1800);
+              }}
+              className="text-xs px-2.5 py-1 rounded-full bg-cream hover:bg-cream-dark text-text-muted font-medium cursor-pointer transition-all"
+            >
+              {copiedId ? '✅ Copied' : '📋 Copy ID'}
+            </button>
+          </div>
+        )}
         {isOwnProfile && profileUser?.email && (
-          <p className="text-text-muted mt-1">{profileUser.email}</p>
+          <p className="text-text-muted mt-1.5 text-sm">{profileUser.email}</p>
         )}
 
         <div className="flex items-center justify-center gap-6 mt-4">

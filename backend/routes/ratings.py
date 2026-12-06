@@ -3,7 +3,7 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.rating import create_rating, get_ratings_for_user, has_rated
-from models.user import get_user_by_id, update_user_rating
+from models.user import get_user_by_id, update_user_rating, search_users
 from models.task import get_task_by_id
 
 ratings_bp = Blueprint('ratings', __name__)
@@ -53,6 +53,14 @@ def submit_rating():
     return jsonify({'message': 'Rating submitted', 'rating_id': rating_id}), 201
 
 
+@ratings_bp.route('/api/users/search', methods=['GET'])
+def search_platform_users():
+    q = request.args.get('q', '')
+    role = request.args.get('role')
+    users = search_users(query=q, role=role)
+    return jsonify({'users': users}), 200
+
+
 @ratings_bp.route('/api/users/<int:user_id>', methods=['GET'])
 def get_public_user_profile(user_id):
     user = get_user_by_id(user_id)
@@ -61,6 +69,7 @@ def get_public_user_profile(user_id):
     return jsonify({
         'user': {
             'id': user['id'],
+            'user_code': user.get('user_code') or f"KD-{user['id']:04d}",
             'name': user['name'],
             'role': user['role'],
             'skills': user['skills'],

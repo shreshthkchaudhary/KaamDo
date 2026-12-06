@@ -95,9 +95,14 @@ export default function FavoritesPage() {
                       {w.name?.charAt(0)?.toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-dark group-hover:text-primary transition-colors">
-                        {w.name}
-                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-lg text-dark group-hover:text-primary transition-colors">
+                          {w.name}
+                        </h3>
+                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-primary-50 text-primary">
+                          {w.user_code || `KD-${String(w.id).padStart(4, '0')}`}
+                        </span>
+                      </div>
                       <div className="flex items-center gap-2 mt-0.5">
                         <StarRating rating={w.avg_rating || 0} size="sm" />
                         <span className="text-xs text-text-muted">· {w.total_tasks || 0} tasks done</span>

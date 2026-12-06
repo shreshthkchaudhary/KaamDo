@@ -61,7 +61,7 @@ def get_user_chat_rooms(user_id):
 
     # Direct message peers from message history OR favorite workers
     dm_peers = query_db(
-        """SELECT DISTINCT u.id, u.name, u.role, u.avg_rating
+        """SELECT DISTINCT u.id, u.user_code, u.name, u.role, u.avg_rating
            FROM users u
            WHERE u.id != ? AND (
                u.id IN (SELECT recipient_id FROM messages WHERE sender_id = ? AND recipient_id IS NOT NULL)
